@@ -1,9 +1,12 @@
 import type { RecentItem } from '@lobechat/types';
-import { ActionIcon, DropdownMenu, Flexbox } from '@lobehub/ui';
+import { ActionIcon, DropdownMenu, Flexbox, Tooltip } from '@lobehub/ui';
 import { MoreHorizontalIcon } from 'lucide-react';
 import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useActiveWorkspaceId } from '@/business/client/hooks/useActiveWorkspaceId';
+import AgentAvatar from '@/components/AgentAvatar';
+import { useAgentDisplayMeta } from '@/features/AgentTasks/shared/useAgentDisplayMeta';
 import NavItem from '@/features/NavPanel/components/NavItem';
 import { useNavItemMetrics } from '@/features/NavPanel/density';
 import { usePrefetchAgent } from '@/hooks/usePrefetchAgent';
@@ -11,6 +14,9 @@ import { usePrefetchPage } from '@/hooks/usePrefetchPage';
 import { preloadRegisteredRoute } from '@/spa/router/routePreloadRegistry';
 
 import { useRecentItemDropdownMenu } from './useDropdownMenu';
+
+/** A touch smaller than the Agents rows above, so Recent stays the quieter list. */
+const AVATAR_SIZE = 20;
 
 interface RecentListItemProps extends RecentItem {
   /** The row's conversation is the one open on the right. */
@@ -20,7 +26,12 @@ interface RecentListItemProps extends RecentItem {
 const RecentListItem = memo<RecentListItemProps>(({ active, ...item }) => {
   const { title, type, agentId, id } = item;
   const { t } = useTranslation('common');
-  // No icon, but keep its column: titles line up with the icon rows above.
+  // A workspace has many agents, so its rows lead with whose conversation it is.
+  const isWorkspace = !!useActiveWorkspaceId();
+  const agentMeta = useAgentDisplayMeta(isWorkspace && type === 'topic' ? agentId : undefined, {
+    fallbackToDefault: false,
+  });
+  // Without an avatar, keep its column: titles line up with the icon rows above.
   const metrics = useNavItemMetrics();
   const titleInset = metrics.paddingInline + metrics.iconBox + metrics.gap;
   const prefetchAgent = usePrefetchAgent();
@@ -37,12 +48,27 @@ const RecentListItem = memo<RecentListItemProps>(({ active, ...item }) => {
 
   const { dropdownMenu } = useRecentItemDropdownMenu(item);
 
+  const avatar = agentMeta && (
+    <Tooltip title={agentMeta.title}>
+      <span style={{ display: 'inline-flex' }}>
+        <AgentAvatar
+          agentId={agentId ?? undefined}
+          avatar={agentMeta.avatar}
+          background={agentMeta.backgroundColor}
+          name={agentMeta.title}
+          size={AVATAR_SIZE}
+        />
+      </span>
+    </Tooltip>
+  );
+
   return (
     <Flexbox style={{ position: 'relative' }}>
       <NavItem
         active={active}
         contextMenuItems={dropdownMenu}
-        style={{ paddingInlineStart: titleInset }}
+        icon={avatar}
+        style={avatar ? undefined : { paddingInlineStart: titleInset }}
         title={title}
         actions={
           <DropdownMenu items={dropdownMenu()}>
