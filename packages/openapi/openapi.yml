@@ -11890,6 +11890,10 @@ components:
             - "null"
         createdByUserId:
           type: string
+        credentialAllowance:
+          anyOf:
+            - $ref: "#/components/schemas/TaskCredentialAllowance"
+            - type: "null"
         currentTopicId:
           type:
             - string
@@ -12041,6 +12045,7 @@ components:
         - createdAt
         - createdByAgentId
         - createdByUserId
+        - credentialAllowance
         - currentTopicId
         - deletedAt
         - description
@@ -12288,6 +12293,27 @@ components:
               type: string
           additionalProperties: false
       additionalProperties: {}
+    TaskCredentialAllowance:
+      type: object
+      properties:
+        agentId:
+          type: string
+        allowedAt:
+          type: string
+        allowedBy:
+          type: string
+        instructionHash:
+          type: string
+        keys:
+          type: array
+          items:
+            type: string
+      required:
+        - agentId
+        - allowedAt
+        - allowedBy
+        - instructionHash
+        - keys
     TaskLabelRef:
       type: object
       properties:
@@ -12355,6 +12381,10 @@ components:
             - "null"
         createdByUserId:
           type: string
+        credentialAllowance:
+          anyOf:
+            - $ref: "#/components/schemas/TaskCredentialAllowance"
+            - type: "null"
         currentTopicId:
           type:
             - string
@@ -12487,6 +12517,7 @@ components:
         - createdAt
         - createdByAgentId
         - createdByUserId
+        - credentialAllowance
         - currentTopicId
         - deletedAt
         - description
