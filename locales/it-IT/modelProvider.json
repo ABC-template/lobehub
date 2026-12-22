@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Questa impostazione abilita solo la capacità del modello di generare immagini. L'effettiva funzionalità dipende dal modello stesso. Testare per verificarne il supporto.",
   "providerModels.item.modelConfig.imageOutput.title": "Supporta generazione immagini",
   "providerModels.item.modelConfig.modalTitle": "Configurazione modello personalizzato",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Invia i ragionamenti precedenti al modello come contesto. Potrebbe utilizzare più token. Si applica a tutti i tuoi agenti e argomenti che utilizzano questo modello.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Preserva il pensiero storico",
   "providerModels.item.modelConfig.reasoning.extra": "Questa configurazione abilita le capacità di ragionamento profondo del modello. L'efficacia dipende dal modello stesso. Verificare la funzionalità tramite test.",
   "providerModels.item.modelConfig.reasoning.title": "Supporto ragionamento profondo",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Lo sforzo controlla anche il pensiero: Off disattiva il pensiero, qualsiasi altro livello lo attiva",

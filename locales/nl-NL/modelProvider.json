@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Deze instelling activeert alleen de mogelijkheid tot beeldgeneratie. De daadwerkelijke prestaties hangen af van het model. Test of het model beeldgeneratie ondersteunt.",
   "providerModels.item.modelConfig.imageOutput.title": "Ondersteunt beeldgeneratie",
   "providerModels.item.modelConfig.modalTitle": "Aangepaste modelconfiguratie",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Stuur eerdere redeneringen terug naar het model als context. Kan meer tokens gebruiken. Geldt voor al je agenten en onderwerpen die dit model gebruiken.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Historische redeneringen behouden",
   "providerModels.item.modelConfig.reasoning.extra": "Deze configuratie activeert diepgaande denkvermogens van het model. De effectiviteit hangt af van het model. Test of het model dit ondersteunt.",
   "providerModels.item.modelConfig.reasoning.title": "Ondersteunt diepgaand redeneren",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Inspanning schakelt ook het denken: Uit schakelt denken uit, elk ander niveau schakelt het in",

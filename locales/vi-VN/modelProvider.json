@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Cài đặt này chỉ bật khả năng tạo hình ảnh của mô hình. Hiệu suất thực tế phụ thuộc hoàn toàn vào mô hình. Vui lòng kiểm tra xem mô hình có hỗ trợ tạo hình ảnh không.",
   "providerModels.item.modelConfig.imageOutput.title": "Hỗ trợ tạo hình ảnh",
   "providerModels.item.modelConfig.modalTitle": "Cấu hình mô hình tùy chỉnh",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Gửi các suy luận trước đó trở lại mô hình làm ngữ cảnh. Có thể sử dụng nhiều token hơn. Áp dụng cho tất cả tác nhân và chủ đề của bạn sử dụng mô hình này.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Giữ lại tư duy lịch sử",
   "providerModels.item.modelConfig.reasoning.extra": "Cấu hình này sẽ bật khả năng suy luận sâu của mô hình, hiệu quả cụ thể phụ thuộc vào mô hình. Vui lòng kiểm tra xem mô hình có khả năng suy luận sâu không.",
   "providerModels.item.modelConfig.reasoning.title": "Hỗ trợ suy luận sâu",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Mức độ cũng chuyển đổi chế độ tư duy: Tắt sẽ vô hiệu hóa tư duy, mọi mức khác sẽ bật tính năng này",

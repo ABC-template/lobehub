@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Ce paramètre active uniquement la capacité de génération d'images du modèle. Les performances réelles dépendent du modèle. Veuillez tester sa compatibilité.",
   "providerModels.item.modelConfig.imageOutput.title": "Prise en charge de la génération d'images",
   "providerModels.item.modelConfig.modalTitle": "Configuration du modèle personnalisé",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Renvoyer le raisonnement précédent au modèle comme contexte. Peut utiliser davantage de tokens. S'applique à tous vos agents et sujets qui utilisent ce modèle.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Conserver la réflexion historique",
   "providerModels.item.modelConfig.reasoning.extra": "Cette configuration activera les capacités de raisonnement approfondi du modèle. Les effets dépendent du modèle. Veuillez tester sa compatibilité.",
   "providerModels.item.modelConfig.reasoning.title": "Prise en charge du raisonnement approfondi",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "L'effort contrôle aussi la réflexion : Désactivé désactive la réflexion, tout autre niveau l'active",

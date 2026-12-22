@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "この設定はモデルによる画像生成機能のみを有効にします。実際の効果はモデル自体に完全に依存するため、このモデルが画像生成機能を備えているかどうかをご自身でご確認ください。",
   "providerModels.item.modelConfig.imageOutput.title": "画像生成対応",
   "providerModels.item.modelConfig.modalTitle": "カスタムモデル設定",
+  "providerModels.item.modelConfig.preserveThinking.extra": "以前の推論をコンテキストとしてモデルに送信します。より多くのトークンを使用する場合があります。このモデルを使用するすべてのエージェントとトピックに適用されます。",
+  "providerModels.item.modelConfig.preserveThinking.title": "思考履歴を保持",
   "providerModels.item.modelConfig.reasoning.extra": "この設定は、モデルの深い思考能力を有効にするだけです。具体的な効果はモデル自体に依存しますので、このモデルが利用可能な深い思考能力を持っているかどうかはご自身でテストしてください。",
   "providerModels.item.modelConfig.reasoning.title": "深い思考をサポート",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Effortは思考の切り替えも行います：オフにすると思考が無効になり、それ以外のレベルでは有効になります",

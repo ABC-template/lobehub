@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Тази настройка активира само възможността за генериране на изображения. Реалната поддръжка зависи от модела. Моля, тествайте.",
   "providerModels.item.modelConfig.imageOutput.title": "Поддържа генериране на изображения",
   "providerModels.item.modelConfig.modalTitle": "Конфигурация на персонализиран модел",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Изпраща предишните разсъждения обратно към модела като контекст. Може да използва повече токени. Прилага се за всички ваши агенти и теми, които използват този модел.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Запазване на историческото мислене",
   "providerModels.item.modelConfig.reasoning.extra": "Тази настройка активира дълбоко мислене. Ефективността зависи от модела. Моля, тествайте.",
   "providerModels.item.modelConfig.reasoning.title": "Поддръжка на дълбоко мислене",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Усилието също превключва мисленето: Изключено деактивира мисленето, всяко друго ниво го активира",

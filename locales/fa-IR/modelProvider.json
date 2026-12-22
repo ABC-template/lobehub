@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "این تنظیم فقط قابلیت تولید تصویر را فعال می‌کند. عملکرد واقعی به خود مدل بستگی دارد. لطفاً بررسی کنید که آیا مدل از تولید تصویر پشتیبانی می‌کند.",
   "providerModels.item.modelConfig.imageOutput.title": "پشتیبانی از تولید تصویر",
   "providerModels.item.modelConfig.modalTitle": "پیکربندی مدل سفارشی",
+  "providerModels.item.modelConfig.preserveThinking.extra": "استدلال‌های قبلی را به‌عنوان زمینه به مدل ارسال می‌کند. ممکن است توکن‌های بیشتری مصرف کند. برای همه عامل‌ها و موضوع‌هایی که از این مدل استفاده می‌کنند اعمال می‌شود.",
+  "providerModels.item.modelConfig.preserveThinking.title": "حفظ تاریخچه تفکر",
   "providerModels.item.modelConfig.reasoning.extra": "این پیکربندی قابلیت تفکر عمیق مدل را فعال می‌کند. عملکرد واقعی به خود مدل بستگی دارد. لطفاً بررسی کنید که آیا مدل از این قابلیت پشتیبانی می‌کند.",
   "providerModels.item.modelConfig.reasoning.title": "پشتیبانی از تفکر عمیق",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "سطح تلاش بر تفکر هم اثر می‌گذارد: خاموش تفکر را غیرفعال می‌کند و هر سطح دیگری آن را فعال می‌کند",

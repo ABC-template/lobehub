@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "يُمكّن هذا الإعداد قدرة النموذج على توليد الصور فقط. الأداء الفعلي يعتمد على النموذج نفسه. يرجى اختباره.",
   "providerModels.item.modelConfig.imageOutput.title": "يدعم توليد الصور",
   "providerModels.item.modelConfig.modalTitle": "إعداد النموذج المخصص",
+  "providerModels.item.modelConfig.preserveThinking.extra": "إعادة إرسال الاستدلال السابق إلى النموذج كسياق. قد يؤدي إلى استخدام المزيد من الرموز. ينطبق على جميع وكلائك ومواضيعك التي تستخدم هذا النموذج.",
+  "providerModels.item.modelConfig.preserveThinking.title": "الاحتفاظ بالتفكير السابق",
   "providerModels.item.modelConfig.reasoning.extra": "سيمكن هذا الإعداد قدرات التفكير العميق للنموذج. التأثير الفعلي يعتمد على النموذج. يرجى اختباره.",
   "providerModels.item.modelConfig.reasoning.title": "دعم التفكير العميق",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "مستوى الجهد يبدّل التفكير أيضًا: إيقاف يعطّل التفكير، وأي مستوى آخر يفعّله",

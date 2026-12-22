@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Esta configuração habilita apenas a capacidade de geração de imagens do modelo. O desempenho real depende inteiramente do modelo. Teste para verificar se há suporte à geração de imagens.",
   "providerModels.item.modelConfig.imageOutput.title": "Suporta Geração de Imagens",
   "providerModels.item.modelConfig.modalTitle": "Configuração de Modelo Personalizado",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Envia raciocínios anteriores de volta ao modelo como contexto. Pode usar mais tokens. Aplica-se a todos os seus agentes e tópicos que usam este modelo.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Preservar histórico de raciocínio",
   "providerModels.item.modelConfig.reasoning.extra": "Esta configuração habilita as capacidades de raciocínio profundo do modelo. Os efeitos específicos dependem inteiramente do modelo. Teste para verificar se o modelo possui essa capacidade.",
   "providerModels.item.modelConfig.reasoning.title": "Suporte a Raciocínio Profundo",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "O esforço também alterna o pensamento: Desativado desativa o pensamento; qualquer outro nível o ativa",

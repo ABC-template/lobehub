@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "To ustawienie włącza jedynie możliwość generowania obrazów przez model. Faktyczna funkcjonalność zależy od modelu – przetestuj samodzielnie.",
   "providerModels.item.modelConfig.imageOutput.title": "Obsługuje generowanie obrazów",
   "providerModels.item.modelConfig.modalTitle": "Konfiguracja modelu niestandardowego",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Wysyłaj wcześniejsze rozumowanie z powrotem do modelu jako kontekst. Może zużywać więcej tokenów. Dotyczy wszystkich Twoich agentów i tematów korzystających z tego modelu.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Zachowuj historyczne rozumowanie",
   "providerModels.item.modelConfig.reasoning.extra": "To ustawienie włącza zdolności głębokiego rozumowania modelu. Efekty zależą od modelu – przetestuj samodzielnie.",
   "providerModels.item.modelConfig.reasoning.title": "Obsługa głębokiego rozumowania",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Poziom wysiłku przełącza również myślenie: Wyłączony wyłącza myślenie, każdy inny poziom je włącza",

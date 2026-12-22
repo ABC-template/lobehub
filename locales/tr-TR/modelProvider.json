@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Bu ayar yalnızca modelin görsel üretim yeteneğini etkinleştirir. Gerçek performans tamamen modele bağlıdır. Lütfen modelin görsel üretim desteğini test edin.",
   "providerModels.item.modelConfig.imageOutput.title": "Görsel Üretim Desteği",
   "providerModels.item.modelConfig.modalTitle": "Özel Model Yapılandırması",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Önceki akıl yürütmeyi bağlam olarak modele geri gönderir. Daha fazla token kullanabilir. Bu modeli kullanan tüm ajanlarınız ve konularınız için geçerlidir.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Geçmiş akıl yürütmeyi koru",
   "providerModels.item.modelConfig.reasoning.extra": "Bu yapılandırma modelin derin düşünme yeteneklerini etkinleştirir. Gerçek etkiler tamamen modele bağlıdır. Lütfen bu modelin kullanılabilir derin düşünme yeteneklerine sahip olup olmadığını test edin.",
   "providerModels.item.modelConfig.reasoning.title": "Derin Düşünme Desteği",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Efor aynı zamanda düşünmeyi de değiştirir: Kapalı düşünmeyi devre dışı bırakır, diğer seviyeler etkinleştirir",

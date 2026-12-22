@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Эта настройка активирует только возможность генерации изображений. Фактическая поддержка зависит от модели. Пожалуйста, протестируйте.",
   "providerModels.item.modelConfig.imageOutput.title": "Поддержка генерации изображений",
   "providerModels.item.modelConfig.modalTitle": "Настройка пользовательской модели",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Отправлять предыдущие рассуждения обратно модели в качестве контекста. Может использовать больше токенов. Применяется ко всем вашим агентам и темам, использующим эту модель.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Сохранять историю рассуждений",
   "providerModels.item.modelConfig.reasoning.extra": "Эта настройка активирует способность модели к глубокому мышлению. Эффективность зависит от самой модели. Пожалуйста, протестируйте.",
   "providerModels.item.modelConfig.reasoning.title": "Поддержка глубокого мышления",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Уровень усилий также переключает мышление: «Отключено» отключает мышление, любой другой уровень включает его",

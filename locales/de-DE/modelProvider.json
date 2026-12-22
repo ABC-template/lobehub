@@ -261,6 +261,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "Diese Einstellung aktiviert nur die Bildgenerierungsfunktion des Modells. Die tatsächliche Leistung hängt vom Modell ab. Bitte testen Sie, ob das Modell Bildgenerierung unterstützt.",
   "providerModels.item.modelConfig.imageOutput.title": "Bildgenerierung unterstützen",
   "providerModels.item.modelConfig.modalTitle": "Benutzerdefinierte Modellkonfiguration",
+  "providerModels.item.modelConfig.preserveThinking.extra": "Sendet frühere Überlegungen als Kontext an das Modell zurück. Kann mehr Tokens verbrauchen. Gilt für alle Ihre Agenten und Themen, die dieses Modell verwenden.",
+  "providerModels.item.modelConfig.preserveThinking.title": "Historische Überlegungen beibehalten",
   "providerModels.item.modelConfig.reasoning.extra": "Diese Konfiguration aktiviert die Fähigkeit des Modells zum tiefen Denken. Die tatsächliche Wirkung hängt vom Modell ab. Bitte testen Sie, ob das Modell diese Fähigkeit unterstützt.",
   "providerModels.item.modelConfig.reasoning.title": "Tiefes Denken unterstützen",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "Der Denkaufwand schaltet auch das Denken um: Aus deaktiviert das Denken, jede andere Stufe aktiviert es",
