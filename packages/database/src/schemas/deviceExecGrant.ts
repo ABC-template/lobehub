@@ -1,4 +1,4 @@
-import type { DeviceGrantScope } from '@lobechat/types';
+import type { DeviceGrantAction, DeviceGrantScope } from '@lobechat/types';
 import { isNotNull, sql } from 'drizzle-orm';
 import {
   check,
@@ -13,12 +13,17 @@ import {
 
 import { timestamps, timestamptz } from './_helpers';
 import { agents } from './agent';
-import { channels } from './channel';
+import { channelJobs, channels } from './channel';
 import { users } from './user';
 import { workspaces } from './workspace';
 
 /**
- * Who may run commands (`lh device exec`) on a shared workspace device.
+ * What a device's owner lets one other person do on it. `action` says which of
+ * two things: run commands on a shared workspace device (`exec`, the default
+ * and the table's first use, hence its name), or have an Agent run on a
+ * private one in one directory (`run`). For a `run`, `channel_member_grants`
+ * still holds the approval that covers everyone in a Channel; a row here is
+ * for one person.
  *
  * Operating a device (browsing folders, a terminal) is open to every member of
  * a public workspace device, but running arbitrary commands on the machine is
@@ -61,7 +66,11 @@ export const deviceExecGrants = pgTable(
       .references(() => workspaces.id, { onDelete: 'cascade' })
       .notNull(),
     deviceId: varchar('device_id', { length: 64 }).notNull(),
-    /** The member allowed to exec. */
+    /** What the grant allows; a reader must match it, or a `run` grant would pass for `exec`. */
+    action: text('action').$type<DeviceGrantAction>().default('exec').notNull(),
+    /** `run` only: the one directory it covers, as a canonical path. */
+    workingDirectory: text('working_directory'),
+    /** The member the grant covers. */
     granteeId: text('grantee_id')
       .references(() => users.id, { onDelete: 'cascade' })
       .notNull(),
@@ -80,6 +89,8 @@ export const deviceExecGrants = pgTable(
      * grant. Not a foreign key: an id that no longer resolves covers nothing.
      */
     operationId: text('operation_id'),
+    /** Set only for a `run` grant of `once` scope: the Channel job waiting on the answer. */
+    jobId: uuid('job_id').references(() => channelJobs.id, { onDelete: 'cascade' }),
     /** The command a request was made for, as the requester sent it (truncated). */
     requestedCommand: text('requested_command'),
     requestContext: jsonb('request_context').$type<DeviceExecRequestContext>(),
@@ -103,14 +114,22 @@ export const deviceExecGrants = pgTable(
     index('device_exec_grants_lookup_idx')
       .on(t.workspaceId, t.deviceId, t.granteeId)
       .where(sql`${t.revokedAt} IS NULL`),
-    // At most one open request per member, device and run, so concurrent asks from one run share a
-    // row while two of the member's Agents are answered apart.
+    // At most one open request per member, device and run (or job, before the run exists), so
+    // concurrent asks from one run share a row while two of the member's Agents are answered apart.
     uniqueIndex('device_exec_grants_pending_run_unique')
-      .on(t.workspaceId, t.deviceId, t.granteeId, sql`coalesce(${t.operationId}, '')`)
+      .on(
+        t.workspaceId,
+        t.deviceId,
+        t.granteeId,
+        t.action,
+        sql`coalesce(${t.operationId}, '')`,
+        sql`coalesce(${t.jobId}::text, '')`,
+      )
       .where(sql`${t.status} = 'pending' AND ${t.revokedAt} IS NULL`),
     // Reverse lookups for the cascades.
     index('device_exec_grants_agent_id_idx').on(t.agentId).where(isNotNull(t.agentId)),
     index('device_exec_grants_channel_id_idx').on(t.channelId).where(isNotNull(t.channelId)),
+    index('device_exec_grants_job_id_idx').on(t.jobId).where(isNotNull(t.jobId)),
     // A target is set exactly when the scope reads it. A missing one would widen the grant; a
     // spare one would delete a wide grant along with an Agent or Channel it does not name.
     check(
@@ -123,7 +142,15 @@ export const deviceExecGrants = pgTable(
     ),
     check(
       'device_exec_grants_operation_scope_check',
-      sql`${t.scope} <> 'operation' OR ${t.operationId} IS NOT NULL`,
+      sql`${t.scope} <> 'operation' OR (${t.action} = 'exec' AND ${t.operationId} IS NOT NULL)`,
+    ),
+    check(
+      'device_exec_grants_job_check',
+      sql`(${t.action} = 'run' AND ${t.scope} = 'once') = (${t.jobId} IS NOT NULL)`,
+    ),
+    check(
+      'device_exec_grants_directory_check',
+      sql`(${t.action} = 'run') = (${t.workingDirectory} IS NOT NULL)`,
     ),
   ],
 );

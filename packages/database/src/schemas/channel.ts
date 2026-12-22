@@ -30,7 +30,6 @@ import type {
   ChannelThreadMetadata,
   ChannelThreadStatus,
   ChannelVisibility,
-  DeviceGrantScope,
 } from '@lobechat/types';
 import { isNotNull, sql } from 'drizzle-orm';
 import type { AnyPgColumn, PgTableExtraConfigValue } from 'drizzle-orm/pg-core';
@@ -302,17 +301,7 @@ export const channelMembers = pgTable(
 /**
  * Approval to run an Agent member on someone's personal device (or a private shared one).
  * Binds to one (member, device, directory, environment revision); a switch needs a new grant.
- *
- * A row is one of two kinds, and `granteeId` tells them apart:
- * - Empty: the approval covers every current and future person in the channel. `memberId` names
- *   the Agent member, which has at most one such row.
- * - Set: it covers only what that person asks for, as far as `scope` (`DeviceGrantScope`) reaches:
- *   the job that asked (`once`), this Agent in this channel (`channel`), this Agent in any channel
- *   (`agent`), or any Agent (`user`). `operation` is not used: approval comes before the run has
- *   an operation, and a job is one run.
- *
- * A person's row leaves `memberId` empty, so a reader looking a member up by it only ever finds
- * the approval for everyone and cannot mistake a narrower one for it.
+ * An approved grant covers every current and future person in the channel.
  */
 export const channelMemberGrants = pgTable(
   'channel_member_grants',
@@ -321,19 +310,11 @@ export const channelMemberGrants = pgTable(
     channelId: text('channel_id')
       .references(() => channels.id, { onDelete: 'cascade' })
       .notNull(),
-    /** The Agent member an approval for everyone covers; empty when `granteeId` is set. */
-    memberId: uuid('member_id'),
+    memberId: uuid('member_id').notNull(),
     /** Device owner who approves, rejects or revokes. */
     deviceOwnerId: text('device_owner_id')
       .references(() => users.id, { onDelete: 'cascade' })
       .notNull(),
-    /** Person the grant covers; empty covers everyone in the channel. */
-    granteeId: text('grantee_id').references(() => users.id, { onDelete: 'cascade' }),
-    /** The Agent `granteeId` asked for; empty when the grant covers everyone. */
-    agentId: text('agent_id').references(() => agents.id, { onDelete: 'cascade' }),
-    scope: text('scope').$type<DeviceGrantScope>().notNull().default('channel'),
-    /** Set only for `once` scope: the job waiting on the answer. */
-    jobId: uuid('job_id').references((): AnyPgColumn => channelJobs.id, { onDelete: 'cascade' }),
     deviceId: varchar('device_id', { length: 64 }).notNull(),
     /** Canonical path, so `/repo` and `/repo/` bind to the same grant. */
     workingDirectory: text('working_directory').notNull(),
@@ -344,9 +325,6 @@ export const channelMemberGrants = pgTable(
     decidedAt: timestamptz('decided_at'),
     revokedAt: timestamptz('revoked_at'),
     revokeReason: text('revoke_reason').$type<ChannelMemberGrantRevokeReason>(),
-    /** NULL = no end date. */
-    expiresAt: timestamptz('expires_at'),
-    lastUsedAt: timestamptz('last_used_at'),
     metadata: jsonb('metadata').$type<ChannelMemberGrantMetadata>().default({}),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -354,35 +332,6 @@ export const channelMemberGrants = pgTable(
   (t) => [
     uniqueIndex('channel_member_grants_member_unique').on(t.memberId),
     index('channel_member_grants_owner_status_idx').on(t.deviceOwnerId, t.status),
-    index('channel_member_grants_grantee_device_idx')
-      .on(t.granteeId, t.deviceId)
-      .where(isNotNull(t.granteeId)),
-    // One open request per person, Agent and environment: several messages waiting on the same
-    // answer share it. The directory is hashed since a path can outgrow an index entry.
-    uniqueIndex('channel_member_grants_pending_grantee_unique')
-      .on(t.channelId, t.agentId, t.granteeId, t.deviceId, sql`md5(${t.workingDirectory})`)
-      .where(sql`${t.granteeId} IS NOT NULL AND ${t.status} = 'pending'`),
-    // Reverse lookups for the cascades.
-    index('channel_member_grants_agent_id_idx').on(t.agentId).where(isNotNull(t.agentId)),
-    index('channel_member_grants_job_id_idx').on(t.jobId).where(isNotNull(t.jobId)),
-    // Either it covers everyone through a member, or one person and the Agent they asked for.
-    check(
-      'channel_member_grants_member_check',
-      sql`(${t.memberId} IS NULL) = (${t.granteeId} IS NOT NULL)`,
-    ),
-    check(
-      'channel_member_grants_agent_check',
-      sql`(${t.agentId} IS NOT NULL) = (${t.granteeId} IS NOT NULL)`,
-    ),
-    check(
-      'channel_member_grants_everyone_scope_check',
-      sql`${t.granteeId} IS NOT NULL OR ${t.scope} = 'channel'`,
-    ),
-    // Without its job a `once` grant would cover any run; with one, a wider grant would go with it.
-    check(
-      'channel_member_grants_once_scope_check',
-      sql`(${t.scope} = 'once') = (${t.jobId} IS NOT NULL)`,
-    ),
     foreignKey({
       columns: [t.channelId, t.memberId],
       foreignColumns: [channelMembers.channelId, channelMembers.id],

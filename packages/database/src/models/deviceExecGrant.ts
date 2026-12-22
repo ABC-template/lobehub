@@ -67,9 +67,20 @@ export class DeviceExecGrantModel {
     private workspaceId: string,
   ) {}
 
-  private active(now: Date) {
+  /**
+   * This workspace's grants to run commands. The table also holds grants for an
+   * Agent to run on a device, which must never be read, decided or revoked as one.
+   */
+  private get own() {
     return and(
       eq(deviceExecGrants.workspaceId, this.workspaceId),
+      eq(deviceExecGrants.action, 'exec'),
+    );
+  }
+
+  private active(now: Date) {
+    return and(
+      this.own,
       eq(deviceExecGrants.status, 'approved'),
       // Nothing here knows which run is asking, so a grant narrowed to one use, run, Agent or
       // Channel must not pass for the person-wide grant these lookups answer with.
@@ -83,11 +94,7 @@ export class DeviceExecGrantModel {
   private open(now: Date) {
     return or(
       this.active(now),
-      and(
-        eq(deviceExecGrants.workspaceId, this.workspaceId),
-        eq(deviceExecGrants.status, 'pending'),
-        isNull(deviceExecGrants.revokedAt),
-      ),
+      and(this.own, eq(deviceExecGrants.status, 'pending'), isNull(deviceExecGrants.revokedAt)),
     );
   }
 
@@ -118,7 +125,7 @@ export class DeviceExecGrantModel {
     if (inserted) return { created: true, request: inserted };
 
     const pendingOf = and(
-      eq(deviceExecGrants.workspaceId, this.workspaceId),
+      this.own,
       eq(deviceExecGrants.deviceId, params.deviceId),
       eq(deviceExecGrants.granteeId, params.granteeId),
       eq(deviceExecGrants.status, 'pending'),
@@ -143,7 +150,7 @@ export class DeviceExecGrantModel {
     const [row] = await this.db
       .select()
       .from(deviceExecGrants)
-      .where(and(eq(deviceExecGrants.id, id), eq(deviceExecGrants.workspaceId, this.workspaceId)))
+      .where(and(eq(deviceExecGrants.id, id), this.own))
       .limit(1);
     return row;
   }
@@ -167,7 +174,7 @@ export class DeviceExecGrantModel {
       // then matches nothing, so only the first one wins.
       const stillPending = and(
         eq(deviceExecGrants.id, params.id),
-        eq(deviceExecGrants.workspaceId, this.workspaceId),
+        this.own,
         eq(deviceExecGrants.status, 'pending'),
         isNull(deviceExecGrants.revokedAt),
       );
@@ -199,7 +206,7 @@ export class DeviceExecGrantModel {
         .set({ revokedAt: now, revokedBy: params.decidedBy })
         .where(
           and(
-            eq(deviceExecGrants.workspaceId, this.workspaceId),
+            this.own,
             eq(deviceExecGrants.deviceId, row.deviceId),
             eq(deviceExecGrants.granteeId, row.granteeId),
             eq(deviceExecGrants.status, 'approved'),
@@ -218,7 +225,7 @@ export class DeviceExecGrantModel {
   async grant(params: GrantDeviceExecParams): Promise<DeviceExecGrantItem> {
     return this.db.transaction(async (tx) => {
       const member = and(
-        eq(deviceExecGrants.workspaceId, this.workspaceId),
+        this.own,
         eq(deviceExecGrants.deviceId, params.deviceId),
         eq(deviceExecGrants.granteeId, params.granteeId),
         isNull(deviceExecGrants.revokedAt),
@@ -283,7 +290,7 @@ export class DeviceExecGrantModel {
       .set({ revokedAt: new Date(), revokedBy: params.revokedBy })
       .where(
         and(
-          eq(deviceExecGrants.workspaceId, this.workspaceId),
+          this.own,
           eq(deviceExecGrants.deviceId, params.deviceId),
           eq(deviceExecGrants.granteeId, params.granteeId),
           isNull(deviceExecGrants.revokedAt),
@@ -414,6 +421,6 @@ export class DeviceExecGrantModel {
     await this.db
       .update(deviceExecGrants)
       .set({ lastUsedAt: new Date() })
-      .where(and(eq(deviceExecGrants.id, id), eq(deviceExecGrants.workspaceId, this.workspaceId)));
+      .where(and(eq(deviceExecGrants.id, id), this.own));
   }
 }

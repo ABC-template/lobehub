@@ -6,7 +6,7 @@
   },
   "dialect": "postgresql",
   "enums": {},
-  "id": "4b6f5675-db70-4b0b-8118-0cb257c4872d",
+  "id": "2eeb8fca-9f59-4af6-86da-aa69c465e201",
   "policies": {},
   "prevId": "fea52750-3ca4-4f26-b964-3d465acbcad8",
   "roles": {},
@@ -16310,38 +16310,13 @@
           "name": "member_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "device_owner_id": {
           "name": "device_owner_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "grantee_id": {
-          "name": "grantee_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "agent_id": {
-          "name": "agent_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "scope": {
-          "name": "scope",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'channel'"
-        },
-        "job_id": {
-          "name": "job_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "device_id": {
           "name": "device_id",
@@ -16383,18 +16358,6 @@
         "revoke_reason": {
           "name": "revoke_reason",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_used_at": {
-          "name": "last_used_at",
-          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -16456,100 +16419,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "channel_member_grants_grantee_device_idx": {
-          "name": "channel_member_grants_grantee_device_idx",
-          "columns": [
-            {
-              "expression": "grantee_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "device_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"channel_member_grants\".\"grantee_id\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "channel_member_grants_pending_grantee_unique": {
-          "name": "channel_member_grants_pending_grantee_unique",
-          "columns": [
-            {
-              "expression": "channel_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "agent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "grantee_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "device_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "md5(\"working_directory\")",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"channel_member_grants\".\"grantee_id\" IS NOT NULL AND \"channel_member_grants\".\"status\" = 'pending'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "channel_member_grants_agent_id_idx": {
-          "name": "channel_member_grants_agent_id_idx",
-          "columns": [
-            {
-              "expression": "agent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"channel_member_grants\".\"agent_id\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "channel_member_grants_job_id_idx": {
-          "name": "channel_member_grants_job_id_idx",
-          "columns": [
-            {
-              "expression": "job_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"channel_member_grants\".\"job_id\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -16567,33 +16436,6 @@
           "tableFrom": "channel_member_grants",
           "tableTo": "users",
           "columnsFrom": ["device_owner_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "channel_member_grants_grantee_id_users_id_fk": {
-          "name": "channel_member_grants_grantee_id_users_id_fk",
-          "tableFrom": "channel_member_grants",
-          "tableTo": "users",
-          "columnsFrom": ["grantee_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "channel_member_grants_agent_id_agents_id_fk": {
-          "name": "channel_member_grants_agent_id_agents_id_fk",
-          "tableFrom": "channel_member_grants",
-          "tableTo": "agents",
-          "columnsFrom": ["agent_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "channel_member_grants_job_id_channel_jobs_id_fk": {
-          "name": "channel_member_grants_job_id_channel_jobs_id_fk",
-          "tableFrom": "channel_member_grants",
-          "tableTo": "channel_jobs",
-          "columnsFrom": ["job_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -16620,24 +16462,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "channel_member_grants_member_check": {
-          "name": "channel_member_grants_member_check",
-          "value": "(\"channel_member_grants\".\"member_id\" IS NULL) = (\"channel_member_grants\".\"grantee_id\" IS NOT NULL)"
-        },
-        "channel_member_grants_agent_check": {
-          "name": "channel_member_grants_agent_check",
-          "value": "(\"channel_member_grants\".\"agent_id\" IS NOT NULL) = (\"channel_member_grants\".\"grantee_id\" IS NOT NULL)"
-        },
-        "channel_member_grants_everyone_scope_check": {
-          "name": "channel_member_grants_everyone_scope_check",
-          "value": "\"channel_member_grants\".\"grantee_id\" IS NOT NULL OR \"channel_member_grants\".\"scope\" = 'channel'"
-        },
-        "channel_member_grants_once_scope_check": {
-          "name": "channel_member_grants_once_scope_check",
-          "value": "(\"channel_member_grants\".\"scope\" = 'once') = (\"channel_member_grants\".\"job_id\" IS NOT NULL)"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.channel_members": {
@@ -20945,6 +20770,19 @@
           "primaryKey": false,
           "notNull": true
         },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'exec'"
+        },
+        "working_directory": {
+          "name": "working_directory",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "grantee_id": {
           "name": "grantee_id",
           "type": "text",
@@ -20986,6 +20824,12 @@
         "operation_id": {
           "name": "operation_id",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "job_id": {
+          "name": "job_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -21104,7 +20948,19 @@
               "nulls": "last"
             },
             {
+              "expression": "action",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
               "expression": "coalesce(\"operation_id\", '')",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "coalesce(\"job_id\"::text, '')",
               "asc": true,
               "isExpression": true,
               "nulls": "last"
@@ -21144,6 +21000,22 @@
           ],
           "isUnique": false,
           "where": "\"device_exec_grants\".\"channel_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "device_exec_grants_job_id_idx": {
+          "name": "device_exec_grants_job_id_idx",
+          "columns": [
+            {
+              "expression": "job_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"device_exec_grants\".\"job_id\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -21195,6 +21067,15 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
+        "device_exec_grants_job_id_channel_jobs_id_fk": {
+          "name": "device_exec_grants_job_id_channel_jobs_id_fk",
+          "tableFrom": "device_exec_grants",
+          "tableTo": "channel_jobs",
+          "columnsFrom": ["job_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
         "device_exec_grants_revoked_by_users_id_fk": {
           "name": "device_exec_grants_revoked_by_users_id_fk",
           "tableFrom": "device_exec_grants",
@@ -21219,7 +21100,15 @@
         },
         "device_exec_grants_operation_scope_check": {
           "name": "device_exec_grants_operation_scope_check",
-          "value": "\"device_exec_grants\".\"scope\" <> 'operation' OR \"device_exec_grants\".\"operation_id\" IS NOT NULL"
+          "value": "\"device_exec_grants\".\"scope\" <> 'operation' OR (\"device_exec_grants\".\"action\" = 'exec' AND \"device_exec_grants\".\"operation_id\" IS NOT NULL)"
+        },
+        "device_exec_grants_job_check": {
+          "name": "device_exec_grants_job_check",
+          "value": "(\"device_exec_grants\".\"action\" = 'run' AND \"device_exec_grants\".\"scope\" = 'once') = (\"device_exec_grants\".\"job_id\" IS NOT NULL)"
+        },
+        "device_exec_grants_directory_check": {
+          "name": "device_exec_grants_directory_check",
+          "value": "(\"device_exec_grants\".\"action\" = 'run') = (\"device_exec_grants\".\"working_directory\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false

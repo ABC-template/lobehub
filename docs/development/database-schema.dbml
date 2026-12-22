@@ -1857,12 +1857,8 @@ table channel_jobs {
 table channel_member_grants {
   id uuid [pk, not null, default: `gen_random_uuid()`]
   channel_id text [not null]
-  member_id uuid
+  member_id uuid [not null]
   device_owner_id text [not null]
-  grantee_id text
-  agent_id text
-  scope text [not null, default: 'channel']
-  job_id uuid
   device_id varchar(64) [not null]
   working_directory text [not null]
   requested_by_member_id uuid [not null]
@@ -1870,8 +1866,6 @@ table channel_member_grants {
   decided_at "timestamp with time zone"
   revoked_at "timestamp with time zone"
   revoke_reason text
-  expires_at "timestamp with time zone"
-  last_used_at "timestamp with time zone"
   metadata jsonb [default: `{}`]
   created_at "timestamp with time zone" [not null, default: `now()`]
   updated_at "timestamp with time zone" [not null, default: `now()`]
@@ -1879,14 +1873,6 @@ table channel_member_grants {
   indexes {
     member_id [name: 'channel_member_grants_member_unique', unique]
     (device_owner_id, status) [name: 'channel_member_grants_owner_status_idx']
-    (grantee_id, device_id) [name: 'channel_member_grants_grantee_device_idx']
-    (channel_id, agent_id, grantee_id, device_id, working_directory) [name: 'channel_member_grants_pending_grantee_unique', unique]
-    agent_id [name: 'channel_member_grants_agent_id_idx']
-    job_id [name: 'channel_member_grants_job_id_idx']
-    
-    
-    
-    
     
     
   }
@@ -2394,6 +2380,8 @@ table device_exec_grants {
   id uuid [pk, not null, default: `gen_random_uuid()`]
   workspace_id text [not null]
   device_id varchar(64) [not null]
+  action text [not null, default: 'exec']
+  working_directory text
   grantee_id text [not null]
   granted_by text
   status text [not null, default: 'approved']
@@ -2401,6 +2389,7 @@ table device_exec_grants {
   agent_id text
   channel_id text
   operation_id text
+  job_id uuid
   requested_command text
   request_context jsonb
   note text
@@ -2414,9 +2403,12 @@ table device_exec_grants {
 
   indexes {
     (workspace_id, device_id, grantee_id) [name: 'device_exec_grants_lookup_idx']
-    (workspace_id, device_id, grantee_id, operation_id) [name: 'device_exec_grants_pending_run_unique', unique]
+    (workspace_id, device_id, grantee_id, action, operation_id, job_id) [name: 'device_exec_grants_pending_run_unique', unique]
     agent_id [name: 'device_exec_grants_agent_id_idx']
     channel_id [name: 'device_exec_grants_channel_id_idx']
+    job_id [name: 'device_exec_grants_job_id_idx']
+    
+    
     
     
     
