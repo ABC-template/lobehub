@@ -11,6 +11,3 @@
  * - `user`: everything the requester does, their own terminal included.
  */
 export type DeviceGrantScope = 'agent' | 'channel' | 'once' | 'operation' | 'user';
-
-/** Lifecycle of a `device_run_grants` row. Revoking keeps `approved` and stamps `revokedAt`. */
-export type DeviceRunGrantStatus = 'approved' | 'pending' | 'rejected';

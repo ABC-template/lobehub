@@ -10,11 +10,11 @@ import { DeviceExecGrantModel } from '../../models/deviceExecGrant';
 import {
   agents,
   channelJobs,
+  channelMemberGrants,
   channelMembers,
   channelMessages,
   channels,
   deviceExecGrants,
-  deviceRunGrants,
   users,
   workspaces,
 } from '..';
@@ -71,7 +71,7 @@ const seed = async () => {
       requesterMemberId: person.id,
     })
     .returning();
-  return { channel, coder, job, member, other };
+  return { channel, coder, job, member, other, person };
 };
 
 let fixture: Awaited<ReturnType<typeof seed>>;
@@ -163,71 +163,138 @@ describe('device_exec_grants scope', () => {
   });
 });
 
-describe('device_run_grants', () => {
-  const base = {
-    deviceId: 'mac-1',
-    deviceOwnerId: ownerId,
+describe('channel_member_grants for one person', () => {
+  const environment = { deviceId: 'mac-1', deviceOwnerId: ownerId, workingDirectory: '/repo' };
+  /** The approval that covers everyone, as code from before scopes writes it. */
+  const everyone = () => ({
+    ...environment,
+    channelId: fixture.channel.id,
+    memberId: fixture.member.id,
+    requestedByMemberId: fixture.person.id,
+  });
+  const personal = () => ({
+    ...environment,
+    agentId: fixture.coder.id,
+    channelId: fixture.channel.id,
     granteeId,
-    workingDirectory: '/repo',
-    workspaceId,
-  };
+    requestedByMemberId: fixture.person.id,
+  });
 
-  it('shares one open request per person and environment, even for a very long path', async () => {
+  it('stays out of the way of code that looks a member up by its one row', async () => {
     const { job, member } = fixture;
-    const request = { ...base, jobId: job.id, scope: 'once' as const, sourceMemberId: member.id };
-    const [row] = await db.insert(deviceRunGrants).values(request).returning();
-    expect(row.status).toBe('pending');
-    await violates(db.insert(deviceRunGrants).values(request), 'device_run_grants_pending_unique');
-    // Another directory is another question, whatever the length of its path.
-    await db.insert(deviceRunGrants).values({
-      ...request,
-      workingDirectory: `/${Array.from({ length: 4000 }, (_, i) => i.toString(36)).join('')}`,
-    });
+    // Approved for one person, in every scope, before anyone approved the channel.
+    await db.insert(channelMemberGrants).values([
+      { ...personal(), jobId: job.id, scope: 'once', status: 'approved' },
+      { ...personal(), scope: 'channel', status: 'approved' },
+      { ...personal(), scope: 'agent', status: 'approved' },
+      { ...personal(), scope: 'user', status: 'approved' },
+    ]);
+    const ofMember = () =>
+      db.select().from(channelMemberGrants).where(eq(channelMemberGrants.memberId, member.id));
+    // The claim check: nothing approved for everyone, so it still waits for the owner.
+    expect(await ofMember()).toEqual([]);
+
+    // The claim's own request, which names the unique index on `member_id`.
+    const request = () =>
+      db
+        .insert(channelMemberGrants)
+        .values(everyone())
+        .onConflictDoNothing({ target: channelMemberGrants.memberId })
+        .returning();
+    expect(await request()).toEqual([
+      expect.objectContaining({ granteeId: null, scope: 'channel', status: 'pending' }),
+    ]);
+    expect(await request()).toEqual([]);
+
+    // The member list joins grants by member and must not repeat the member.
+    const members = await db
+      .select({ id: channelMembers.id, status: channelMemberGrants.status })
+      .from(channelMembers)
+      .leftJoin(channelMemberGrants, eq(channelMemberGrants.memberId, channelMembers.id))
+      .where(eq(channelMembers.id, member.id));
+    expect(members).toEqual([{ id: member.id, status: 'pending' }]);
   });
 
-  it('refuses a scope without its target, and a target its scope does not read', async () => {
-    const { channel, coder, job } = fixture;
-    const insert = (values: Pick<typeof deviceRunGrants.$inferInsert, 'scope'> & object) =>
-      db.insert(deviceRunGrants).values({ ...base, ...values });
-    await violates(insert({ scope: 'once' }), 'device_run_grants_once_scope_check');
-    await violates(insert({ scope: 'agent' }), 'device_run_grants_agent_scope_check');
+  it('shares one open request per person, Agent and environment, even for a very long path', async () => {
+    const request = { ...personal(), jobId: fixture.job.id, scope: 'once' as const };
+    await db.insert(channelMemberGrants).values(request);
     await violates(
-      insert({ jobId: job.id, scope: 'user' } as never),
-      'device_run_grants_once_scope_check',
+      db.insert(channelMemberGrants).values(request),
+      'channel_member_grants_pending_grantee_unique',
     );
-    await insert({ scope: 'user' });
-    await insert({ agentId: coder.id, scope: 'agent' } as never);
-    await insert({ agentId: coder.id, channelId: channel.id, scope: 'channel' } as never);
+    await db.insert(channelMemberGrants).values([
+      { ...request, agentId: fixture.other.id },
+      {
+        ...request,
+        workingDirectory: `/${Array.from({ length: 4000 }, (_, i) => i.toString(36)).join('')}`,
+      },
+    ]);
   });
 
-  it('keeps a widened grant when the Channel it was asked in goes, and drops the ones naming it', async () => {
-    const { channel, coder, job, member } = fixture;
-    const from = { ...base, sourceMemberId: member.id, status: 'approved' as const };
-    await db.insert(deviceRunGrants).values([
-      { ...from, jobId: job.id, scope: 'once' },
-      { ...from, agentId: coder.id, channelId: channel.id, scope: 'channel' },
-      { ...from, agentId: coder.id, scope: 'agent' },
-      { ...from, scope: 'user' },
+  it('refuses a row that is unclear about whom or what it covers', async () => {
+    const insert = (values: typeof channelMemberGrants.$inferInsert) =>
+      db.insert(channelMemberGrants).values(values);
+    await violates(
+      insert({ ...personal(), memberId: fixture.member.id }),
+      'channel_member_grants_member_check',
+    );
+    await violates(insert({ ...personal(), agentId: null }), 'channel_member_grants_agent_check');
+    await violates(
+      insert({ ...personal(), scope: 'once' }),
+      'channel_member_grants_once_scope_check',
+    );
+    await violates(
+      insert({ ...personal(), jobId: fixture.job.id, scope: 'user' }),
+      'channel_member_grants_once_scope_check',
+    );
+    await violates(
+      insert({ ...everyone(), scope: 'user' }),
+      'channel_member_grants_everyone_scope_check',
+    );
+  });
+
+  it('goes with the job, Agent or Channel it was asked through', async () => {
+    const { channel, coder, job, other } = fixture;
+    await db.insert(channelMemberGrants).values([
+      { ...personal(), jobId: job.id, scope: 'once' },
+      { ...personal(), scope: 'agent', status: 'approved' },
+      { ...personal(), agentId: other.id, scope: 'user', status: 'approved' },
     ]);
+    const scopes = async () =>
+      (await db.select({ scope: channelMemberGrants.scope }).from(channelMemberGrants))
+        .map((row) => row.scope)
+        .sort();
+    await db.delete(channelJobs).where(eq(channelJobs.id, job.id));
+    expect(await scopes()).toEqual(['agent', 'user']);
+    await db.delete(agents).where(eq(agents.id, coder.id));
+    expect(await scopes()).toEqual(['user']);
     await db.delete(channels).where(eq(channels.id, channel.id));
-    const left = await db
-      .select({ scope: deviceRunGrants.scope, source: deviceRunGrants.sourceMemberId })
-      .from(deviceRunGrants);
-    expect(left.sort((a, b) => a.scope.localeCompare(b.scope))).toEqual([
-      { scope: 'agent', source: null },
-      { scope: 'user', source: null },
-    ]);
+    expect(await scopes()).toEqual([]);
   });
 });
 
 it('replays the migration over existing rows', async () => {
+  const { channel, member, person } = fixture;
   await db
     .insert(deviceExecGrants)
     .values({ deviceId: 'dev-1', granteeId, grantedBy: ownerId, workspaceId });
+  await db.insert(channelMemberGrants).values({
+    channelId: channel.id,
+    deviceId: 'mac-1',
+    deviceOwnerId: ownerId,
+    memberId: member.id,
+    requestedByMemberId: person.id,
+    workingDirectory: '/repo',
+  });
   const file = path.resolve(__dirname, '../../../migrations/0256_device_grant_scopes.sql');
   for (const statement of readFileSync(file, 'utf8').split('--> statement-breakpoint'))
     await db.execute(sql.raw(statement));
   expect(await db.select({ scope: deviceExecGrants.scope }).from(deviceExecGrants)).toEqual([
     { scope: 'user' },
   ]);
+  expect(
+    await db
+      .select({ granteeId: channelMemberGrants.granteeId, scope: channelMemberGrants.scope })
+      .from(channelMemberGrants),
+  ).toEqual([{ granteeId: null, scope: 'channel' }]);
 });
