@@ -2383,6 +2383,10 @@ table device_exec_grants {
   grantee_id text [not null]
   granted_by text
   status text [not null, default: 'approved']
+  scope text [not null, default: 'user']
+  agent_id text
+  channel_id text
+  operation_id text
   requested_command text
   request_context jsonb
   note text
@@ -2396,7 +2400,49 @@ table device_exec_grants {
 
   indexes {
     (workspace_id, device_id, grantee_id) [name: 'device_exec_grants_lookup_idx']
-    (workspace_id, device_id, grantee_id) [name: 'device_exec_grants_pending_unique', unique]
+    (workspace_id, device_id, grantee_id, operation_id) [name: 'device_exec_grants_pending_run_unique', unique]
+    agent_id [name: 'device_exec_grants_agent_id_idx']
+    channel_id [name: 'device_exec_grants_channel_id_idx']
+    
+    
+    
+  }
+}
+
+table device_run_grants {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  device_owner_id text [not null]
+  grantee_id text [not null]
+  device_id varchar(64) [not null]
+  working_directory text [not null]
+  status text [not null, default: 'pending']
+  scope text [not null]
+  agent_id text
+  channel_id text
+  job_id uuid
+  source_member_id uuid
+  expires_at "timestamp with time zone"
+  decided_at "timestamp with time zone"
+  revoked_at "timestamp with time zone"
+  last_used_at "timestamp with time zone"
+  accessed_at "timestamp with time zone" [not null, default: `now()`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (device_id, grantee_id) [name: 'device_run_grants_lookup_idx']
+    (device_owner_id, status) [name: 'device_run_grants_owner_status_idx']
+    (source_member_id, grantee_id, device_id, working_directory) [name: 'device_run_grants_pending_unique', unique]
+    workspace_id [name: 'device_run_grants_workspace_id_idx']
+    grantee_id [name: 'device_run_grants_grantee_id_idx']
+    agent_id [name: 'device_run_grants_agent_id_idx']
+    channel_id [name: 'device_run_grants_channel_id_idx']
+    job_id [name: 'device_run_grants_job_id_idx']
+    source_member_id [name: 'device_run_grants_source_member_id_idx']
+    
+    
+    
   }
 }
 

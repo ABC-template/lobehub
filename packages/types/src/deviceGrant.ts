@@ -1,0 +1,16 @@
+/**
+ * How far a device owner's approval reaches, narrowest first. Every grant is
+ * for one requester on one device; the scope says which of that person's runs
+ * it covers. Expiry is separate: any scope may also carry an end date.
+ *
+ * - `once`: a single use. For `lh device exec`, one command session; for a run
+ *   on the device, the one Channel job that asked.
+ * - `operation`: every command of the agent run that asked, until it ends.
+ * - `channel`: the requester's runs of one Agent in one Channel.
+ * - `agent`: the requester's runs of one Agent, wherever they start.
+ * - `user`: everything the requester does, their own terminal included.
+ */
+export type DeviceGrantScope = 'agent' | 'channel' | 'once' | 'operation' | 'user';
+
+/** Lifecycle of a `device_run_grants` row. Revoking keeps `approved` and stamps `revokedAt`. */
+export type DeviceRunGrantStatus = 'approved' | 'pending' | 'rejected';

@@ -1792,6 +1792,13 @@
       "when": 1797917592560,
       "tag": "0255_user_sessions_revoked_at",
       "breakpoints": true
+    },
+    {
+      "idx": 256,
+      "version": "7",
+      "when": 1797961428162,
+      "tag": "0256_device_grant_scopes",
+      "breakpoints": true
     }
   ],
   "version": "6"

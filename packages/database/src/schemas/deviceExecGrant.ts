@@ -1,7 +1,19 @@
-import { sql } from 'drizzle-orm';
-import { index, jsonb, pgTable, text, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import type { DeviceGrantScope } from '@lobechat/types';
+import { isNotNull, sql } from 'drizzle-orm';
+import {
+  check,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 import { timestamps, timestamptz } from './_helpers';
+import { agents } from './agent';
+import { channels } from './channel';
 import { users } from './user';
 import { workspaces } from './workspace';
 
@@ -22,6 +34,12 @@ import { workspaces } from './workspace';
  * A member without a grant may ask for one: the row then starts `pending`
  * (no approver yet) and the device's managers approve it, which makes it an
  * active grant, or reject it.
+ *
+ * `scope` is how far the approval reaches (`DeviceGrantScope`), always within
+ * what `granteeId` does on this device: one use (`once`, spent when
+ * `lastUsedAt` is stamped), the run that asked (`operation`), their runs of
+ * one Agent in one Channel (`channel`) or anywhere (`agent`), or everything
+ * (`user`, what a grant from before scopes means).
  */
 
 /** Lifecycle of a row: asked for, in force, or turned down. Revoking keeps `approved` and stamps `revokedAt`. */
@@ -51,6 +69,17 @@ export const deviceExecGrants = pgTable(
     grantedBy: text('granted_by').references(() => users.id, { onDelete: 'cascade' }),
 
     status: text('status', { enum: DEVICE_EXEC_GRANT_STATUSES }).default('approved').notNull(),
+    scope: text('scope').$type<DeviceGrantScope>().default('user').notNull(),
+    /** Set only for `agent` and `channel` scope. */
+    agentId: text('agent_id').references(() => agents.id, { onDelete: 'cascade' }),
+    /** Set only for `channel` scope. */
+    channelId: text('channel_id').references(() => channels.id, { onDelete: 'cascade' }),
+    /**
+     * The agent run that asked, NULL for a person's own command. What an
+     * `operation` grant covers, and the only run that may spend its `once`
+     * grant. Not a foreign key: an id that no longer resolves covers nothing.
+     */
+    operationId: text('operation_id'),
     /** The command a request was made for, as the requester sent it (truncated). */
     requestedCommand: text('requested_command'),
     requestContext: jsonb('request_context').$type<DeviceExecRequestContext>(),
@@ -74,10 +103,28 @@ export const deviceExecGrants = pgTable(
     index('device_exec_grants_lookup_idx')
       .on(t.workspaceId, t.deviceId, t.granteeId)
       .where(sql`${t.revokedAt} IS NULL`),
-    // At most one open request per member and device, so concurrent asks share one row.
-    uniqueIndex('device_exec_grants_pending_unique')
-      .on(t.workspaceId, t.deviceId, t.granteeId)
+    // At most one open request per member, device and run, so concurrent asks from one run share a
+    // row while two of the member's Agents are answered apart.
+    uniqueIndex('device_exec_grants_pending_run_unique')
+      .on(t.workspaceId, t.deviceId, t.granteeId, sql`coalesce(${t.operationId}, '')`)
       .where(sql`${t.status} = 'pending' AND ${t.revokedAt} IS NULL`),
+    // Reverse lookups for the cascades.
+    index('device_exec_grants_agent_id_idx').on(t.agentId).where(isNotNull(t.agentId)),
+    index('device_exec_grants_channel_id_idx').on(t.channelId).where(isNotNull(t.channelId)),
+    // A target is set exactly when the scope reads it. A missing one would widen the grant; a
+    // spare one would delete a wide grant along with an Agent or Channel it does not name.
+    check(
+      'device_exec_grants_agent_scope_check',
+      sql`(${t.scope} IN ('agent', 'channel')) = (${t.agentId} IS NOT NULL)`,
+    ),
+    check(
+      'device_exec_grants_channel_scope_check',
+      sql`(${t.scope} = 'channel') = (${t.channelId} IS NOT NULL)`,
+    ),
+    check(
+      'device_exec_grants_operation_scope_check',
+      sql`${t.scope} <> 'operation' OR ${t.operationId} IS NOT NULL`,
+    ),
   ],
 );
 

@@ -71,6 +71,9 @@ export class DeviceExecGrantModel {
     return and(
       eq(deviceExecGrants.workspaceId, this.workspaceId),
       eq(deviceExecGrants.status, 'approved'),
+      // Nothing here knows which run is asking, so a grant narrowed to one use, run, Agent or
+      // Channel must not pass for the person-wide grant these lookups answer with.
+      eq(deviceExecGrants.scope, 'user'),
       isNull(deviceExecGrants.revokedAt),
       or(isNull(deviceExecGrants.expiresAt), gt(deviceExecGrants.expiresAt, now)),
     );
