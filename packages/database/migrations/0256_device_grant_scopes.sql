@@ -16,16 +16,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS "device_exec_grants_pending_run_unique" ON "de
 CREATE INDEX IF NOT EXISTS "device_exec_grants_agent_id_idx" ON "device_exec_grants" USING btree ("agent_id") WHERE "device_exec_grants"."agent_id" is not null;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "device_exec_grants_channel_id_idx" ON "device_exec_grants" USING btree ("channel_id") WHERE "device_exec_grants"."channel_id" is not null;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "device_exec_grants_job_id_idx" ON "device_exec_grants" USING btree ("job_id") WHERE "device_exec_grants"."job_id" is not null;--> statement-breakpoint
-ALTER TABLE "device_exec_grants" DROP CONSTRAINT IF EXISTS "device_exec_grants_agent_scope_check";--> statement-breakpoint
-ALTER TABLE "device_exec_grants" ADD CONSTRAINT "device_exec_grants_agent_scope_check" CHECK (("device_exec_grants"."scope" IN ('agent', 'channel')) = ("device_exec_grants"."agent_id" IS NOT NULL));--> statement-breakpoint
-ALTER TABLE "device_exec_grants" DROP CONSTRAINT IF EXISTS "device_exec_grants_channel_scope_check";--> statement-breakpoint
-ALTER TABLE "device_exec_grants" ADD CONSTRAINT "device_exec_grants_channel_scope_check" CHECK (("device_exec_grants"."scope" = 'channel') = ("device_exec_grants"."channel_id" IS NOT NULL));--> statement-breakpoint
-ALTER TABLE "device_exec_grants" DROP CONSTRAINT IF EXISTS "device_exec_grants_operation_scope_check";--> statement-breakpoint
-ALTER TABLE "device_exec_grants" ADD CONSTRAINT "device_exec_grants_operation_scope_check" CHECK ("device_exec_grants"."scope" <> 'operation' OR ("device_exec_grants"."action" = 'exec' AND "device_exec_grants"."operation_id" IS NOT NULL));--> statement-breakpoint
-ALTER TABLE "device_exec_grants" DROP CONSTRAINT IF EXISTS "device_exec_grants_job_check";--> statement-breakpoint
-ALTER TABLE "device_exec_grants" ADD CONSTRAINT "device_exec_grants_job_check" CHECK (("device_exec_grants"."action" = 'run' AND "device_exec_grants"."scope" = 'once') = ("device_exec_grants"."job_id" IS NOT NULL));--> statement-breakpoint
-ALTER TABLE "device_exec_grants" DROP CONSTRAINT IF EXISTS "device_exec_grants_directory_check";--> statement-breakpoint
-ALTER TABLE "device_exec_grants" ADD CONSTRAINT "device_exec_grants_directory_check" CHECK (("device_exec_grants"."action" = 'run') = ("device_exec_grants"."working_directory" IS NOT NULL));--> statement-breakpoint
 COMMENT ON TABLE "device_exec_grants" IS 'What a device owner lets one other person do on it: run commands (action exec) or have an Agent run there in one directory (action run). Revoked by stamping revoked_at, never deleted, so the history stays auditable.';--> statement-breakpoint
 COMMENT ON COLUMN "device_exec_grants"."action" IS 'exec = run commands (lh device exec); run = have an Agent run on the device in working_directory.';--> statement-breakpoint
 COMMENT ON COLUMN "device_exec_grants"."scope" IS 'How far the approval reaches for grantee_id: once (exec: spent when last_used_at is set; run: job_id) | operation (exec only: operation_id) | channel (agent_id in channel_id) | agent (agent_id anywhere) | user (everything; grants from before scopes).';

@@ -2407,11 +2407,6 @@ table device_exec_grants {
     agent_id [name: 'device_exec_grants_agent_id_idx']
     channel_id [name: 'device_exec_grants_channel_id_idx']
     job_id [name: 'device_exec_grants_job_id_idx']
-    
-    
-    
-    
-    
   }
 }
 

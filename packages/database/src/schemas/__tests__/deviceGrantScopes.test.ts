@@ -6,7 +6,7 @@ import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { getTestDB } from '../../core/getTestDB';
-import { DeviceExecGrantModel } from '../../models/deviceExecGrant';
+import { assertDeviceGrantTarget, DeviceExecGrantModel } from '../../models/deviceExecGrant';
 import {
   agents,
   channelJobs,
@@ -120,23 +120,6 @@ describe('device_exec_grants scope', () => {
     expect(await model.listActive('dev-1')).toEqual([]);
   });
 
-  it('refuses a scope without its target, and a target its scope does not read', async () => {
-    const { channel, coder } = fixture;
-    const insert = (values: Partial<typeof deviceExecGrants.$inferInsert>) =>
-      db.insert(deviceExecGrants).values({ ...base, ...values });
-    await violates(insert({ scope: 'agent' }), 'device_exec_grants_agent_scope_check');
-    await violates(insert({ agentId: coder.id }), 'device_exec_grants_agent_scope_check');
-    await violates(
-      insert({ agentId: coder.id, scope: 'channel' }),
-      'device_exec_grants_channel_scope_check',
-    );
-    await violates(
-      insert({ agentId: coder.id, channelId: channel.id, scope: 'agent' }),
-      'device_exec_grants_channel_scope_check',
-    );
-    await violates(insert({ scope: 'operation' }), 'device_exec_grants_operation_scope_check');
-  });
-
   it('keeps one open request per run, so two Agents of one person are answered apart', async () => {
     const pending = { ...base, grantedBy: null, status: 'pending' as const };
     await db
@@ -208,19 +191,6 @@ describe('device_exec_grants for an Agent run', () => {
     await insert({ action: 'exec', status: 'pending', workingDirectory: null });
   });
 
-  it('refuses a row that is unclear about what it covers', async () => {
-    const { coder, job } = fixture;
-    await violates(insert({ workingDirectory: null }), 'device_exec_grants_directory_check');
-    await violates(insert({ action: 'exec' }), 'device_exec_grants_directory_check');
-    await violates(insert({ scope: 'once' }), 'device_exec_grants_job_check');
-    await violates(insert({ jobId: job.id, scope: 'user' }), 'device_exec_grants_job_check');
-    await violates(
-      insert({ operationId: 'op-1', scope: 'operation' }),
-      'device_exec_grants_operation_scope_check',
-    );
-    await insert({ agentId: coder.id, scope: 'agent' });
-  });
-
   it('goes only with the job, Agent or Channel its scope names', async () => {
     const { channel, coder, job } = fixture;
     await insert({ jobId: job.id, scope: 'once' });
@@ -235,6 +205,43 @@ describe('device_exec_grants for an Agent run', () => {
     expect(await scopes()).toEqual(['agent', 'user']);
     await db.delete(agents).where(eq(agents.id, coder.id));
     expect(await scopes()).toEqual(['user']);
+  });
+});
+
+describe('assertDeviceGrantTarget', () => {
+  const run = { action: 'run', workingDirectory: '/repo' } as const;
+
+  it.each([
+    {},
+    { operationId: 'op-1' },
+    { scope: 'once' },
+    { operationId: 'op-1', scope: 'once' },
+    { operationId: 'op-1', scope: 'operation' },
+    { agentId: 'a', scope: 'agent' },
+    { agentId: 'a', channelId: 'c', scope: 'channel' },
+    run,
+    { ...run, jobId: 'j', scope: 'once' },
+    { ...run, agentId: 'a', scope: 'agent' },
+    { ...run, agentId: 'a', channelId: 'c', scope: 'channel' },
+  ] as const)('accepts %j', (target) => {
+    expect(() => assertDeviceGrantTarget(target)).not.toThrow();
+  });
+
+  it.each([
+    [{ scope: 'agent' }, 'needs agentId'],
+    [{ agentId: 'a' }, 'cannot have agentId'],
+    [{ agentId: 'a', scope: 'channel' }, 'needs channelId'],
+    [{ channelId: 'c', scope: 'channel' }, 'needs agentId'],
+    [{ agentId: 'a', channelId: 'c', scope: 'agent' }, 'cannot have channelId'],
+    [{ scope: 'operation' }, 'needs operationId'],
+    [{ jobId: 'j', scope: 'once' }, 'cannot have jobId'],
+    [{ workingDirectory: '/repo' }, 'cannot have workingDirectory'],
+    [{ action: 'run' }, 'needs workingDirectory'],
+    [{ ...run, scope: 'once' }, 'needs jobId'],
+    [{ ...run, jobId: 'j' }, 'cannot have jobId'],
+    [{ ...run, operationId: 'op-1', scope: 'operation' }, 'cannot have operation scope'],
+  ] as const)('refuses %j', (target, message) => {
+    expect(() => assertDeviceGrantTarget(target)).toThrow(message);
   });
 });
 

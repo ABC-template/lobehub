@@ -1,15 +1,6 @@
 import type { DeviceGrantAction, DeviceGrantScope } from '@lobechat/types';
 import { isNotNull, sql } from 'drizzle-orm';
-import {
-  check,
-  index,
-  jsonb,
-  pgTable,
-  text,
-  uniqueIndex,
-  uuid,
-  varchar,
-} from 'drizzle-orm/pg-core';
+import { index, jsonb, pgTable, text, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { timestamps, timestamptz } from './_helpers';
 import { agents } from './agent';
@@ -45,6 +36,9 @@ import { workspaces } from './workspace';
  * `lastUsedAt` is stamped), the run that asked (`operation`), their runs of
  * one Agent in one Channel (`channel`) or anywhere (`agent`), or everything
  * (`user`, what a grant from before scopes means).
+ *
+ * Which columns go with which action and scope is not enforced here:
+ * `DeviceExecGrantModel` checks it (`assertDeviceGrantTarget`) on every insert.
  */
 
 /** Lifecycle of a row: asked for, in force, or turned down. Revoking keeps `approved` and stamps `revokedAt`. */
@@ -130,28 +124,6 @@ export const deviceExecGrants = pgTable(
     index('device_exec_grants_agent_id_idx').on(t.agentId).where(isNotNull(t.agentId)),
     index('device_exec_grants_channel_id_idx').on(t.channelId).where(isNotNull(t.channelId)),
     index('device_exec_grants_job_id_idx').on(t.jobId).where(isNotNull(t.jobId)),
-    // A target is set exactly when the scope reads it. A missing one would widen the grant; a
-    // spare one would delete a wide grant along with an Agent or Channel it does not name.
-    check(
-      'device_exec_grants_agent_scope_check',
-      sql`(${t.scope} IN ('agent', 'channel')) = (${t.agentId} IS NOT NULL)`,
-    ),
-    check(
-      'device_exec_grants_channel_scope_check',
-      sql`(${t.scope} = 'channel') = (${t.channelId} IS NOT NULL)`,
-    ),
-    check(
-      'device_exec_grants_operation_scope_check',
-      sql`${t.scope} <> 'operation' OR (${t.action} = 'exec' AND ${t.operationId} IS NOT NULL)`,
-    ),
-    check(
-      'device_exec_grants_job_check',
-      sql`(${t.action} = 'run' AND ${t.scope} = 'once') = (${t.jobId} IS NOT NULL)`,
-    ),
-    check(
-      'device_exec_grants_directory_check',
-      sql`(${t.action} = 'run') = (${t.workingDirectory} IS NOT NULL)`,
-    ),
   ],
 );
 

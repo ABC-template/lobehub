@@ -21089,28 +21089,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "device_exec_grants_agent_scope_check": {
-          "name": "device_exec_grants_agent_scope_check",
-          "value": "(\"device_exec_grants\".\"scope\" IN ('agent', 'channel')) = (\"device_exec_grants\".\"agent_id\" IS NOT NULL)"
-        },
-        "device_exec_grants_channel_scope_check": {
-          "name": "device_exec_grants_channel_scope_check",
-          "value": "(\"device_exec_grants\".\"scope\" = 'channel') = (\"device_exec_grants\".\"channel_id\" IS NOT NULL)"
-        },
-        "device_exec_grants_operation_scope_check": {
-          "name": "device_exec_grants_operation_scope_check",
-          "value": "\"device_exec_grants\".\"scope\" <> 'operation' OR (\"device_exec_grants\".\"action\" = 'exec' AND \"device_exec_grants\".\"operation_id\" IS NOT NULL)"
-        },
-        "device_exec_grants_job_check": {
-          "name": "device_exec_grants_job_check",
-          "value": "(\"device_exec_grants\".\"action\" = 'run' AND \"device_exec_grants\".\"scope\" = 'once') = (\"device_exec_grants\".\"job_id\" IS NOT NULL)"
-        },
-        "device_exec_grants_directory_check": {
-          "name": "device_exec_grants_directory_check",
-          "value": "(\"device_exec_grants\".\"action\" = 'run') = (\"device_exec_grants\".\"working_directory\" IS NOT NULL)"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.document_comment_mentions": {
