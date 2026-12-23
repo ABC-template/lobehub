@@ -4966,6 +4966,9 @@ When I am ___, I need ___
     'Generate and live-preview interactive UI components, data visualizations, charts, SVG graphics, and web applications. Create rich visual content that users can interact with directly.',
   'tools.builtins.lobe-artifacts.title': 'Artifacts',
   'tools.builtins.lobe-canvas.title': 'Canvas',
+  'tools.builtins.builtin-artboard.description':
+    'Lay out designs, options and reports as pages on a board you can comment on and choose from',
+  'tools.builtins.builtin-artboard.title': 'Artboard',
   'tools.builtins.lobe-calculator.title': 'Calculator',
   'tools.builtins.lobe-calculator.description':
     'Perform mathematical calculations, solve equations, and work with symbolic expressions',

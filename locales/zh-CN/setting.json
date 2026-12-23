@@ -2959,6 +2959,8 @@
   "taskLabels.tabs.task": "任务标签",
   "taskLabels.usage": "{{count}} 个任务",
   "tools.add": "集成技能",
+  "tools.builtins.builtin-artboard.description": "把设计、方案和报告做成页面铺在画板上，可以评论和挑选",
+  "tools.builtins.builtin-artboard.title": "画板",
   "tools.builtins.builtin-dashboard.description": "用沙箱脚本构建实时监控组件，用真实数据试运行预览，并添加到看板",
   "tools.builtins.builtin-dashboard.title": "看板",
   "tools.builtins.builtin-skills.description": "激活并使用可复用的技能包，并编写此助手自己的技能",
