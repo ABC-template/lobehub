@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 import { withScopedPermission } from '@/business/server/trpc-middlewares/rbacPermission';
 import { wsCompatProcedure } from '@/business/server/trpc-middlewares/workspaceAuth';
+import { ArtboardModel } from '@/database/models/artboard';
 import { MessageModel } from '@/database/models/message';
 import { TopicModel } from '@/database/models/topic';
 import { AgentWorkError, WorkModel } from '@/database/models/work';
@@ -126,6 +127,21 @@ const registerSkillToolResultSchema = z.object({
   toolName: z.string().min(1),
   topicId: z.string().nullable().optional(),
 }) satisfies z.ZodType<RegisterSkillToolResultWorkParams>;
+
+const registerArtboardSchema = z.object({
+  agentId: z.string().nullable().optional(),
+  artboardId: z.string().min(1),
+  changeType: versionChangeTypeSchema,
+  cumulativeCost: z.number().nullable().optional(),
+  cumulativeUsage: cumulativeUsageSchema.nullable().optional(),
+  messageId: z.string().nullable().optional(),
+  rootOperationId: z.string().nullable().optional(),
+  threadId: z.string().nullable().optional(),
+  toolCallId: z.string().nullable().optional(),
+  toolIdentifier: z.string().min(1),
+  toolName: z.string().min(1),
+  topicId: z.string().nullable().optional(),
+});
 
 const registerCanvasSchema = z.object({
   agentId: z.string().nullable().optional(),
@@ -444,6 +460,24 @@ export const workRouter = router({
   registerTask: taskWorkProcedureWrite
     .input(registerTaskSchema)
     .mutation(async ({ ctx, input }) => ctx.workModel.registerTask(input)),
+
+  registerArtboard: skillWorkProcedureWrite
+    .input(registerArtboardSchema)
+    .mutation(async ({ ctx, input }) => {
+      // Title and project come from the board the caller can open, never from the client.
+      const board = await new ArtboardModel(
+        ctx.serverDB,
+        ctx.userId,
+        ctx.workspaceId ?? undefined,
+      ).findById(input.artboardId);
+      if (!board) throw new TRPCError({ code: 'NOT_FOUND', message: 'Artboard was not found' });
+      return ctx.workModel.registerArtboard({
+        ...input,
+        description: board.description,
+        projectId: board.projectId,
+        title: board.title,
+      });
+    }),
 
   registerCanvas: skillWorkProcedureWrite
     .input(registerCanvasSchema)
